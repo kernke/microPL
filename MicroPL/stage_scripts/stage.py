@@ -483,6 +483,8 @@ class Stage:
         self.dropdown=QVBoxLayout()
         
         layoutstage=QHBoxLayout()
+        layoutstage2=QHBoxLayout()
+                
 
         self.widgetx = QLineEdit()
         self.widgetx.setMaxLength(7)
@@ -495,7 +497,7 @@ class Stage:
             self.widgetx.setStyleSheet("background-color: red")
             self.widgetx.textEdited.connect(self.dummy_func)
 
-        layoutstage.addWidget(self.widgetx)
+        layoutstage2.addWidget(self.widgetx)
         
         label = QLabel("X (mm)")
         label.setStyleSheet("color:white")
@@ -503,6 +505,7 @@ class Stage:
         
 
         layoutstage.addStretch()
+        layoutstage2.addStretch()
 
         self.widgety = QLineEdit()
         self.widgety.setMaxLength(7)
@@ -519,9 +522,32 @@ class Stage:
         label.setStyleSheet("color:white")
         layoutstage.addWidget(label)
 
-        layoutstage.addWidget(self.widgety)       
+        layoutstage2.addWidget(self.widgety)       
+
+        layoutstage.addStretch()
+        layoutstage2.addStretch()
+
+
+        self.widgetz = QLineEdit()
+        self.widgetz.setMaxLength(7)
+        self.widgetz.setFixedWidth(self.app.standard_width)
+        self.widgetz.setText(str(0))    
+        if self.app.enable_z:       
+            self.widgetz.setStyleSheet("background-color: lightGray")
+            self.widgetz.textEdited.connect(self.app.z_stage.stage_update_z)
+        else:
+            self.widgetz.setStyleSheet("background-color: red")
+            self.widgetz.textEdited.connect(self.dummy_func)
+        
+        label = QLabel("Z (microns)")
+        label.setStyleSheet("color:white")
+        layoutstage.addWidget(label)
+
+        layoutstage2.addWidget(self.widgetz)      
+
 
         self.dropdown.addLayout(layoutstage)
+        self.dropdown.addLayout(layoutstage2)
 
         layoutstagebuttons=QHBoxLayout()
         if self.connected:
@@ -592,6 +618,13 @@ class Stage:
         btn=self.app.normal_button(layoutstagebuttons2,"Set Limits",self.entry_window_limits)  
         btn.setFixedWidth(110)
         layoutstagebuttons2.addStretch()
+        if not self.app.enable_z:
+            self.btn_z=self.app.normal_button(layoutstagebuttons2,"Z Connect",self.dummy_func)  
+            self.btn_z.setStyleSheet("background-color: red")
+        else:
+            self.btn_z=self.app.normal_button(layoutstagebuttons2,"Z Connect",self.app.z_stage.connect_button_func)  
+
+        self.btn_z.setFixedWidth(110)
         #btn=self.app.normal_button(layoutstagebuttons2,"Calibrate Spatial Cam",self.calibrate_spatial_cam)  
         #btn.setStyleSheet("background-color: dimgrey")
         #btn.setFixedWidth(130)
@@ -646,7 +679,14 @@ class Stage:
             self.xpos,self.ypos=self.get_position()
             self.xpos_set=np.copy(self.xpos)
             self.ypos_set=np.copy(self.ypos)
-            
+
+        if self.app.enable_z:
+            if self.app.z_stage.connected:
+                self.app.z_stage.zpos = self.app.z_stage.get_position_um()
+                self.app.z_stage.zpos_set=np.copy(self.app.z_stage.zpos)
+                self.widgetz.setText(str(self.app.z_stage.zpos_set))
+                self.widgetz.setStyleSheet("background-color: lightGray;color: black")
+
         self.widgety.setText(str(self.ypos_set))
         self.widgetx.setText(str(self.xpos_set))
         self.widgetx.setStyleSheet("background-color: lightGray;color: black")
@@ -671,11 +711,20 @@ class Stage:
             self.widgetx.setStyleSheet("background-color: lightGray;color: black")
             self.widgety.setStyleSheet("background-color: lightGray;color: black")
 
+            if self.app.enable_z:
+                if self.app.z_stage.connected:
+                    self.app.z_stage.move_to_um(self.app.z_stage.zpos_set)
+                    self.app.z_stage.zpos = self.app.z_stage.get_position_um()
+                    self.widgetz.setText(str(self.app.z_stage.zpos))
+                    self.app.add_log("z=" + str(self.app.z_stage.zpos)[:8] + " microns")
+                    self.widgetz.setStyleSheet("background-color: lightGray;color: black")
+
+            self.app.add_log("x=" + str(self.xpos) + " mm, y=" + str(self.ypos)+" mm" )
+            self.app.add_log("Stage moved to:") 
+
             if self.live_mode_running:
                 self.timer.start(int(self.refresh_rate*1000))
             
-            self.app.add_log("x=" + str(self.xpos) + " mm, y=" + str(self.ypos)+" mm" )
-            self.app.add_log("Stage moved to:") 
         else:
             self.app.add_log("point outside stage limits")
             self.app.add_log("move aborted")

@@ -11,3 +11,4 @@ from .Application.script_preparation import *
 from .Switcher.relais_switcher import *
 from .SMU.smu import *
 from .Shutter.sc10 import *
+from .stage_scripts.controller import *

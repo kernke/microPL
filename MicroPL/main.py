@@ -12,6 +12,7 @@ from .Application.saving import Saving
 from .Application.scripting import Scripting,Sleep_Worker
 from .Pixis.cam import Pixis
 from .stage_scripts.stage import Stage
+from .stage_scripts.controller import PriorFocusController
 from .SCT320_Wrapper.mono import SCT320
 from .Hamamatsu.orca import Orca
 from .Keysight.power_supply import Keysight
@@ -26,7 +27,7 @@ from .Shutter.sc10 import ThorlabsSC10
           
 class MainWindow(QMainWindow):
 
-    def __init__(self):
+    def __init__(self,enable_z=False):
         super().__init__()
         self.setWindowTitle("MicroPL App")
 
@@ -67,6 +68,10 @@ class MainWindow(QMainWindow):
         self.keysight=Keysight(self)
         self.smu = SMU(self)
         self.shutter = ThorlabsSC10(self)
+        self.enable_z=enable_z
+        if self.enable_z:
+            self.z_stage = PriorFocusController(self)
+
     
         self.metadata_spatial=dict()
         self.metadata_spatial["unsaved"]=True
@@ -291,6 +296,10 @@ class MainWindow(QMainWindow):
 
             if self.shutter.connected:
                 self.shutter.close_connection()
+
+            if self.enable_z:
+                if self.z_stage.connected:
+                    self.z_stage.close()
 
             event.accept()
 
