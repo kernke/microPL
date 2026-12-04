@@ -110,7 +110,7 @@ commands that are single keywords:
 commands that take any positive floating number:
 
     spatial_acquisition_time_s, spectral_acquisition_time_s, center_wavelength_nm, stage_x_mm, 
-    stage_y_mm, sleep_s, voltage_V, current_mA
+    stage_y_mm, stage_z_microns, sleep_s, voltage_V, current_mA
 
 commands that take a boolean:
 
