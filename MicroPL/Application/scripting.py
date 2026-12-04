@@ -167,6 +167,12 @@ class Master_Script(QRunnable):
         elif self.command[0]=="center_wavelength_nm":
             self.app.monochromator.wavelength=self.command[1]
             self.app.monochromator.wavelength_edited()
+        elif self.command[0]=="stage_z_microns":
+            self.app.z_stage.zpos_set=self.command[1]
+            self.app.stage.stage_goto()      
+            done_event = threading.Event()
+            self.app.stage.thread_task(done_event)
+            done_event.wait()
         elif self.command[0]=="stage_x_mm":
             self.app.stage.xpos_set=self.command[1]
             self.app.stage.stage_goto()      
@@ -393,6 +399,7 @@ class Scripting:
                             "center_wavelength_nm",
                             "stage_x_mm",
                             "stage_y_mm",
+                            "stage_z_microns",
                             "sleep_s",
                             "voltage_V",
                             "current_mA"])
