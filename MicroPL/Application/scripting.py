@@ -66,8 +66,7 @@ class Grid_Mapping(QRunnable):
         done_event = threading.Event()
         self.stage.thread_task(done_event)
         done_event.wait()
-        if self.keysight.connected:
-            if self.keysight.output_on:
+        if self.keysight.connected and self.keysight.output_on:
                 done_event = threading.Event()
                 self.keysight.thread_task_script(done_event)
                 done_event.wait()
@@ -75,8 +74,8 @@ class Grid_Mapping(QRunnable):
         QApplication.processEvents()
 
         if self.spatial_bool:
-            done_event = threading.Event()
             time.sleep(5)
+            done_event = threading.Event()
             self.orca.acquire_clicked_spatial(done_event)
             done_event.wait()
             QApplication.processEvents()
@@ -155,12 +154,14 @@ class Master_Script(QRunnable):
         if self.command[0]=="spectral_acquisition_time_s":
             if self.app.pixis.auto_exposure_activated:
                 self.app.pixis.auto_exposure_activated=False
-                self.app.pixis.acqtime_spectral=self.command[1]
+                
+            self.app.pixis.acqtime_spectral=self.command[1]
             self.app.pixis.cam.set_exposure(self.command[1])
             self.app.pixis.acqwidget.setText(str(self.command[1]))
         elif self.command[0]=="spatial_acquisition_time_s":
             if self.app.orca.auto_exposure_activated:
                 self.app.orca.auto_exposure_activated=False
+            
             self.app.orca.acqtime_spatial=self.command[1]
             self.app.orca.cam.set_exposure(self.command[1])
             self.app.orca.acqwidget.setText(str(self.command[1]))
